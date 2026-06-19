@@ -56,8 +56,8 @@ A customer brings in a 2013 Lexus LFA (my dream car) with rear-end damage. The s
 
 # Formulas Explained
 
-Parts Total = Quantity × Part Cost
-Labor Total = Labor Hours × Labor Rate
-Subtotal = Parts Total + Labor Total + Extra Costs
-Tax Amount = Subtotal × Tax Rate
-Final Total = Subtotal + Tax Amount
+- Parts Total = Quantity × Part Cost
+- Labor Total = Labor Hours × Labor Rate
+- Subtotal = Parts Total + Labor Total + Extra Costs
+- Tax Amount = Subtotal × Tax Rate
+- Final Total = Subtotal + Tax Amount
