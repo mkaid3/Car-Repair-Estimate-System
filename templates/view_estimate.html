@@ -1,0 +1,137 @@
+{% extends "base.html" %} {% block content %}
+<section class="page-header">
+  <h2>Repair Estimate #{{ estimate.id }}</h2>
+  <p>Created on {{ estimate.created_at }}</p>
+</section>
+
+<section class="card estimate-detail">
+  <div class="shop-info">
+    <h2>Moe's Auto Repair</h2>
+    <p>Location: Dearborn, MI</p>
+    <p>Phone: 804-528-7719</p>
+  </div>
+
+  <div class="button-row no-print estimate-actions">
+    <a class="button secondary" href="{{ url_for('estimates') }}">
+      Back to Saved Estimates
+    </a>
+
+    <a
+      class="button"
+      href="{{ url_for('edit_estimate', estimate_id=estimate.id) }}"
+    >
+      Edit Estimate
+    </a>
+
+    <button type="button" class="button secondary" onclick="window.print()">
+      Print Estimate
+    </button>
+  </div>
+
+  <h3>Customer Information</h3>
+  <p><strong>Name:</strong> {{ estimate.customer_name }}</p>
+  <p><strong>Phone:</strong> {{ estimate.phone }}</p>
+
+  <h3>Vehicle Information</h3>
+  <p>
+    <strong>Vehicle:</strong>
+    {{ estimate.year }} {{ estimate.make }} {{ estimate.model }}
+  </p>
+
+  <h3>Repair Description</h3>
+  <p>{{ estimate.repair_description }}</p>
+
+  <h3>Parts</h3>
+
+  {% if parts %}
+  <table class="estimate-table">
+    <thead>
+      <tr>
+        <th>Part Name</th>
+        <th>Quantity</th>
+        <th>Part Cost</th>
+        <th>Line Total</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for part in parts %}
+      <tr>
+        <td>{{ part.part_name }}</td>
+        <td>{{ part.quantity }}</td>
+        <td>{{ money(part.part_cost) }}</td>
+        <td>{{ money(part.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No parts were added.</p>
+  {% endif %}
+
+  <h3>Labor and Extra Costs</h3>
+
+  <table class="estimate-table">
+    <tbody>
+      <tr>
+        <th>Parts Total</th>
+        <td>{{ money(estimate.parts_total) }}</td>
+      </tr>
+
+      <tr>
+        <th>Labor Hours</th>
+        <td>{{ estimate.labor_hours }}</td>
+      </tr>
+
+      <tr>
+        <th>Labor Rate</th>
+        <td>{{ money(estimate.labor_rate) }}</td>
+      </tr>
+
+      <tr>
+        <th>Labor Total</th>
+        <td>{{ money(estimate.labor_total) }}</td>
+      </tr>
+
+      <tr>
+        <th>Extra Costs</th>
+        <td>{{ money(estimate.extra_costs) }}</td>
+      </tr>
+
+      <tr>
+        <th>Extra Cost Notes</th>
+        <td>{{ estimate.extra_cost_notes }}</td>
+      </tr>
+
+      <tr>
+        <th>Subtotal</th>
+        <td>{{ money(estimate.subtotal) }}</td>
+      </tr>
+
+      <tr>
+        <th>Tax Rate</th>
+        <td>{{ estimate.tax_rate }}%</td>
+      </tr>
+
+      <tr>
+        <th>Tax Amount</th>
+        <td>{{ money(estimate.tax_amount) }}</td>
+      </tr>
+
+      <tr class="total-row">
+        <th>Final Total</th>
+        <td><strong>{{ money(estimate.total) }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <form
+    class="no-print"
+    method="POST"
+    action="{{ url_for('delete_estimate', estimate_id=estimate.id) }}"
+    onsubmit="return confirm('Are you sure you want to delete this estimate?');"
+  >
+    <button class="button danger" type="submit">Delete Estimate</button>
+  </form>
+</section>
+{% endblock %}

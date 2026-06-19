@@ -1,0 +1,437 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f6f8;
+  color: #1f2937;
+}
+
+.container {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+}
+
+.site-header {
+  background: #111827;
+  color: white;
+  padding: 18px 0;
+  margin-bottom: 30px;
+}
+
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 18px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+.card,
+.estimate-paper {
+  background: white;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  margin-bottom: 24px;
+}
+
+.hero h2 {
+  font-size: 34px;
+  margin-top: 0;
+}
+
+.hero p,
+.page-title p,
+.card p {
+  line-height: 1.6;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.button-row.right {
+  justify-content: flex-end;
+}
+
+.button {
+  display: inline-block;
+  border: none;
+  background: #2563eb;
+  color: white;
+  padding: 11px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.button:hover {
+  background: #1d4ed8;
+}
+
+.button.secondary {
+  background: #374151;
+}
+
+.button.secondary:hover {
+  background: #1f2937;
+}
+
+.small-button {
+  margin: 10px 0 22px;
+  padding: 9px 14px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.small-card h3 {
+  margin-top: 0;
+}
+
+.page-title {
+  margin-bottom: 18px;
+}
+
+.split-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.form-card h3 {
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 8px;
+  margin-top: 28px;
+}
+
+.form-card h3:first-child {
+  margin-top: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.form-grid.three-columns {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 14px;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.action-cell {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.action-cell .button {
+  margin: 0 4px;
+}
+
+.part-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 90px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.remove-button,
+.delete-button {
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.remove-button {
+  padding: 11px 14px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.remove-placeholder {
+  width: 80px;
+}
+
+.remove-part-btn {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove-part-btn:hover {
+  background-color: #b91c1c;
+}
+
+.delete-button {
+  padding: 11px 18px;
+  background: #dc2626;
+  color: white;
+}
+
+.delete-form {
+  margin-bottom: 40px;
+}
+
+.messages {
+  margin-bottom: 18px;
+}
+
+.message {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.message.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.message.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 22px;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px;
+  text-align: left;
+}
+
+th {
+  background: #f9fafb;
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.empty-card {
+  text-align: center;
+}
+
+.estimate-actions {
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+.estimate-paper {
+  max-width: 900px;
+  margin: 0 auto 24px;
+}
+
+.estimate-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 3px solid #111827;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+}
+
+.estimate-header h2 {
+  margin: 0 0 6px;
+  font-size: 32px;
+}
+
+.estimate-number {
+  text-align: right;
+}
+
+.estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  margin-bottom: 22px;
+}
+
+.description-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 14px;
+  line-height: 1.6;
+}
+
+.totals-box {
+  width: min(420px, 100%);
+  margin-left: auto;
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.totals-box p {
+  display: flex;
+  justify-content: space-between;
+  margin: 9px 0;
+}
+
+.grand-total {
+  border-top: 2px solid #111827;
+  padding-top: 12px;
+  font-size: 20px;
+}
+
+@media (max-width: 800px) {
+  .nav-container,
+  .split-title,
+  .estimate-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  nav a {
+    display: inline-block;
+    margin: 10px 12px 0 0;
+  }
+
+  .grid-3,
+  .form-grid,
+  .form-grid.three-columns,
+  .estimate-grid,
+  .part-row {
+    grid-template-columns: 1fr;
+  }
+
+  .estimate-number {
+    text-align: left;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+
+  .site-header,
+  .no-print,
+  .messages {
+    display: none;
+  }
+
+  .estimate-paper {
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+    max-width: 100%;
+  }
+}
+
+.shop-info {
+  text-align: center;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #ddd;
+}
+
+.shop-info h2 {
+  margin-bottom: 5px;
+}
+
+.shop-info p {
+  margin: 3px 0;
+}
+
+.shop-card {
+  text-align: center;
+  margin-top: 25px;
+  margin-bottom: 25px;
+  padding-top: 0;
+}
+
+.shop-card h2 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.shop-card p {
+  margin: 4px 0;
+  font-size: 16px;
+}
+
+.button.danger {
+  background-color: #dc2626;
+}
+
+.button.danger:hover {
+  background-color: #b91c1c;
+}
+
+@media print {
+  .site-header,
+  .no-print,
+  .messages {
+    display: none;
+  }
+
+  body {
+    background: white;
+  }
+
+  .card {
+    box-shadow: none;
+    border: none;
+  }
+}
