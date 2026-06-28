@@ -24,11 +24,38 @@
 
     <div>
       <label>Phone Number *</label>
-      <input type="text" name="phone" value="{{ estimate.phone }}" required />
+     <input
+  type="tel"
+  name="phone"
+  value="{{ estimate.phone }}"
+  placeholder="313-555-1234"
+  maxlength="12"
+  required
+/>
     </div>
   </div>
 
   <h3>Vehicle Information</h3>
+  <div class="vin-box">
+    <label>VIN Decoder</label>
+
+    <div class="vin-row">
+      <input
+        type="text"
+        id="vin"
+        name="vin"
+        value="{{ estimate.vin or '' }}"
+        placeholder="Enter 17-character VIN"
+        maxlength="17"
+      />
+
+      <button type="button" class="button secondary" onclick="decodeVin()">
+        Decode VIN
+      </button>
+    </div>
+
+    <p id="vin-message" class="vin-message"></p>
+  </div>
 
   <div class="form-grid three">
     <div>
@@ -63,11 +90,18 @@
   </div>
 
   <div>
-    <label>Damage / Repair Description *</label>
-    <textarea name="repair_description" rows="5" required>
-{{ estimate.repair_description }}</textarea
-    >
-  </div>
+    <label>
+  Repair Description
+  <textarea name="repair_description" rows="5" required>{{ estimate.repair_description }}</textarea>
+</label>
+
+<div class="description-ai-helper">
+  <button type="button" class="button secondary" onclick="improveRepairDescription()">
+    Improve Description With AI
+  </button>
+
+  <p id="description-ai-message" class="description-ai-message"></p>
+</div>
 
   <h3>Parts</h3>
 
@@ -222,5 +256,136 @@
     const row = button.closest(".part-row");
     row.remove();
   }
+
+  function decodeVin() {
+    const vinInput = document.getElementById("vin");
+    const message = document.getElementById("vin-message");
+    const vin = vinInput.value.trim();
+
+    if (vin.length !== 17) {
+      message.textContent = "VIN must be 17 characters long.";
+      message.className = "vin-message error-text";
+      return;
+    }
+
+    message.textContent = "Decoding VIN...";
+    message.className = "vin-message";
+
+    fetch(`/api/decode-vin?vin=${encodeURIComponent(vin)}`)
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.success) {
+          document.querySelector("input[name='vehicle_year']").value =
+            data.year || "";
+          document.querySelector("input[name='vehicle_make']").value =
+            data.make || "";
+          document.querySelector("input[name='vehicle_model']").value =
+            data.model || "";
+
+          let details = `VIN decoded: ${data.year} ${data.make} ${data.model}`;
+
+          if (data.trim) {
+            details += ` ${data.trim}`;
+          }
+
+          message.textContent = details;
+          message.className = "vin-message success-text";
+        } else {
+          message.textContent = data.message;
+          message.className = "vin-message error-text";
+        }
+      })
+      .catch(function () {
+        message.textContent =
+          "Error decoding VIN. Check your internet connection.";
+        message.className = "vin-message error-text";
+      });
+  }
+
+  function improveRepairDescription() {
+    const descriptionField = document.querySelector("textarea[name='repair_description']");
+    const message = document.getElementById("description-ai-message");
+
+    const vinField = document.querySelector("input[name='vin']");
+    const yearField = document.querySelector("input[name='vehicle_year']");
+    const makeField = document.querySelector("input[name='vehicle_make']");
+    const modelField = document.querySelector("input[name='vehicle_model']");
+
+    const description = descriptionField.value.trim();
+
+    if (!description) {
+      message.textContent = "Enter a repair description first.";
+      message.className = "description-ai-message error-text";
+      return;
+    }
+
+    message.textContent = "Improving description...";
+    message.className = "description-ai-message";
+
+    fetch("/api/improve-description", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        description: description,
+        vin: vinField ? vinField.value : "",
+        vehicle_year: yearField ? yearField.value : "",
+        vehicle_make: makeField ? makeField.value : "",
+        vehicle_model: modelField ? modelField.value : ""
+      })
+    })
+      .then(function(response) {
+        return response.json();
+      })
+      .then(function(data) {
+        if (data.success) {
+          descriptionField.value = data.description;
+          message.textContent = data.message + " Source: " + data.source + ".";
+          message.className = "description-ai-message success-text";
+        } else {
+          message.textContent = data.message;
+          message.className = "description-ai-message error-text";
+        }
+      })
+      .catch(function() {
+        message.textContent = "Could not improve the description. Try again.";
+        message.className = "description-ai-message error-text";
+      });
+  }
+
+  function formatPhoneNumber(input) {
+  let numbers = input.value.replace(/\D/g, "");
+
+  if (numbers.length > 10) {
+    numbers = numbers.substring(0, 10);
+  }
+
+  if (numbers.length > 6) {
+    input.value =
+      numbers.substring(0, 3) +
+      "-" +
+      numbers.substring(3, 6) +
+      "-" +
+      numbers.substring(6, 10);
+  } else if (numbers.length > 3) {
+    input.value =
+      numbers.substring(0, 3) +
+      "-" +
+      numbers.substring(3, 6);
+  } else {
+    input.value = numbers;
+  }
+}
+
+document.querySelectorAll("input[name='phone']").forEach(function(phoneInput) {
+  formatPhoneNumber(phoneInput);
+
+  phoneInput.addEventListener("input", function() {
+    formatPhoneNumber(phoneInput);
+  });
+});
 </script>
 {% endblock %}

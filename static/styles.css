@@ -434,4 +434,159 @@ th {
     box-shadow: none;
     border: none;
   }
+
+  .vin-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .vin-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .vin-message {
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  .success-text {
+    color: #166534;
+  }
+
+  .error-text {
+    color: #991b1b;
+  }
+
+  @media (max-width: 800px) {
+    .vin-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* AI Estimate Review Assistant */
+.assistant-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+
+.assistant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.assistant-header h3 {
+  margin: 0 0 6px;
+}
+
+.assistant-header p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.assistant-results {
+  display: none;
+  margin-top: 18px;
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #dbeafe;
+}
+
+.assistant-source {
+  margin-top: 0;
+  font-weight: bold;
+}
+
+.assistant-results pre {
+  white-space: pre-wrap;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* VIN Decoder Styling */
+.vin-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.vin-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.vin-message {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.success-text {
+  color: #166534;
+}
+
+.error-text {
+  color: #991b1b;
+}
+
+@media (max-width: 800px) {
+  .assistant-header,
+  .vin-row {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.description-ai-helper {
+  margin-top: 12px;
+  margin-bottom: 18px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.description-ai-message {
+  margin: 10px 0 0;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.estimate-ai-helper {
+  margin-top: 12px;
+  margin-bottom: 18px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.estimate-ai-message {
+  margin: 10px 0 0;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.ai-note {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #4b5563;
+  font-style: italic;
 }

@@ -24,11 +24,36 @@
 
     <div>
       <label>Phone Number *</label>
-      <input type="text" name="phone" placeholder="xxx-xxx-xxxx" required />
+      <input
+        type="tel"
+        name="phone"
+        placeholder="xxx-xxx-xxxx"
+        maxlength="12"
+        required
+      />
     </div>
   </div>
 
   <h3>Vehicle Information</h3>
+  <div class="vin-box">
+    <label>VIN Decoder</label>
+
+    <div class="vin-row">
+      <input
+        type="text"
+        id="vin"
+        name="vin"
+        placeholder="Enter 17-character VIN"
+        maxlength="17"
+      />
+
+      <button type="button" class="button secondary" onclick="decodeVin()">
+        Decode VIN
+      </button>
+    </div>
+
+    <p id="vin-message" class="vin-message"></p>
+  </div>
 
   <div class="form-grid three">
     <div>
@@ -49,12 +74,35 @@
 
   <div>
     <label>Damage / Repair Description *</label>
+    <div class="estimate-ai-helper">
+      <button type="button" class="button" onclick="generateEstimateFields()">
+        Auto Fill Estimate With AI
+      </button>
+      <p class="ai-note">
+        This tool uses real Vehicle Databases repair data when available. If no
+        match is found, it may use Gemini AI or a built-in fallback. Review all
+        suggestions before saving.
+      </p>
+
+      <p id="estimate-ai-message" class="estimate-ai-message"></p>
+    </div>
     <textarea
       name="repair_description"
       rows="5"
       placeholder="Describe the damage and repairs needed..."
       required
     ></textarea>
+    <div class="description-ai-helper">
+      <button
+        type="button"
+        class="button secondary"
+        onclick="improveRepairDescription()"
+      >
+        Improve Description With AI
+      </button>
+
+      <p id="description-ai-message" class="description-ai-message"></p>
+    </div>
   </div>
 
   <h3>Parts</h3>
@@ -128,13 +176,13 @@
     row.className = "part-row";
 
     row.innerHTML = `
-        <input type="text" name="part_name[]" placeholder="Part name">
-        <input type="number" name="quantity[]" value="1" min="1">
-        <input type="number" name="part_cost[]" placeholder="Part cost ($)" step="0.01" min="0">
+      <input type="text" name="part_name[]" placeholder="Part name">
+      <input type="number" name="quantity[]" value="1" min="1">
+      <input type="number" name="part_cost[]" placeholder="Part cost ($)" step="0.01" min="0">
 
-        <button type="button" class="remove-part-btn" onclick="removePart(this)">
-            Remove
-        </button>
+      <button type="button" class="remove-part-btn" onclick="removePart(this)">
+        Remove
+      </button>
     `;
 
     container.appendChild(row);
@@ -144,5 +192,242 @@
     const row = button.closest(".part-row");
     row.remove();
   }
+
+  function decodeVin() {
+    const vinInput = document.getElementById("vin");
+    const message = document.getElementById("vin-message");
+    const vin = vinInput.value.trim();
+
+    if (vin.length !== 17) {
+      message.textContent = "VIN must be 17 characters long.";
+      message.className = "vin-message error-text";
+      return;
+    }
+
+    message.textContent = "Decoding VIN...";
+    message.className = "vin-message";
+
+    fetch(`/api/decode-vin?vin=${encodeURIComponent(vin)}`)
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.success) {
+          document.querySelector("input[name='vehicle_year']").value =
+            data.year || "";
+          document.querySelector("input[name='vehicle_make']").value =
+            data.make || "";
+          document.querySelector("input[name='vehicle_model']").value =
+            data.model || "";
+
+          let details = `VIN decoded: ${data.year} ${data.make} ${data.model}`;
+
+          if (data.trim) {
+            details += ` ${data.trim}`;
+          }
+
+          message.textContent = details;
+          message.className = "vin-message success-text";
+        } else {
+          message.textContent = data.message;
+          message.className = "vin-message error-text";
+        }
+      })
+      .catch(function () {
+        message.textContent =
+          "Error decoding VIN. Check your internet connection.";
+        message.className = "vin-message error-text";
+      });
+  }
+
+  function improveRepairDescription() {
+    const descriptionField = document.querySelector(
+      "textarea[name='repair_description']",
+    );
+    const message = document.getElementById("description-ai-message");
+
+    const vinField = document.querySelector("input[name='vin']");
+    const yearField = document.querySelector("input[name='vehicle_year']");
+    const makeField = document.querySelector("input[name='vehicle_make']");
+    const modelField = document.querySelector("input[name='vehicle_model']");
+
+    const description = descriptionField.value.trim();
+
+    if (!description) {
+      message.textContent = "Enter a repair description first.";
+      message.className = "description-ai-message error-text";
+      return;
+    }
+
+    message.textContent = "Improving description...";
+    message.className = "description-ai-message";
+
+    fetch("/api/improve-description", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        description: description,
+        vin: vinField ? vinField.value : "",
+        vehicle_year: yearField ? yearField.value : "",
+        vehicle_make: makeField ? makeField.value : "",
+        vehicle_model: modelField ? modelField.value : "",
+      }),
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.success) {
+          descriptionField.value = data.description;
+          message.textContent = data.message + " Source: " + data.source + ".";
+          message.className = "description-ai-message success-text";
+        } else {
+          message.textContent = data.message;
+          message.className = "description-ai-message error-text";
+        }
+      })
+      .catch(function () {
+        message.textContent = "Could not improve the description. Try again.";
+        message.className = "description-ai-message error-text";
+      });
+  }
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function loadGeneratedParts(parts) {
+    const container = document.getElementById("parts-container");
+    container.innerHTML = "";
+
+    parts.forEach(function (part, index) {
+      const row = document.createElement("div");
+      row.className = "part-row";
+
+      const removeButton =
+        index === 0
+          ? `<div class="remove-placeholder"></div>`
+          : `<button type="button" class="remove-part-btn" onclick="removePart(this)">Remove</button>`;
+
+      row.innerHTML = `
+        <input type="text" name="part_name[]" value="${escapeHtml(part.part_name)}" placeholder="Part name">
+        <input type="number" name="quantity[]" value="${part.quantity}" min="1">
+        <input type="number" name="part_cost[]" value="${part.part_cost}" placeholder="Part cost ($)" step="0.01" min="0">
+        ${removeButton}
+      `;
+
+      container.appendChild(row);
+    });
+  }
+
+  function generateEstimateFields() {
+    const message = document.getElementById("estimate-ai-message");
+
+    const vinField = document.querySelector("input[name='vin']");
+    const yearField = document.querySelector("input[name='vehicle_year']");
+    const makeField = document.querySelector("input[name='vehicle_make']");
+    const modelField = document.querySelector("input[name='vehicle_model']");
+    const descriptionField = document.querySelector(
+      "textarea[name='repair_description']",
+    );
+
+    const description = descriptionField.value.trim();
+
+    if (!description) {
+      message.textContent = "Enter a repair description first.";
+      message.className = "estimate-ai-message error-text";
+      return;
+    }
+
+    message.textContent = "Generating estimate fields...";
+    message.className = "estimate-ai-message";
+
+    fetch("/api/generate-estimate-fields", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        vin: vinField ? vinField.value : "",
+        vehicle_year: yearField ? yearField.value : "",
+        vehicle_make: makeField ? makeField.value : "",
+        vehicle_model: modelField ? modelField.value : "",
+        description: description,
+      }),
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (!data.success) {
+          message.textContent = data.message;
+          message.className = "estimate-ai-message error-text";
+          return;
+        }
+
+        const suggestion = data.suggestion;
+
+        loadGeneratedParts(suggestion.parts);
+
+        document.querySelector("input[name='labor_hours']").value =
+          suggestion.labor_hours;
+        document.querySelector("input[name='labor_rate']").value =
+          suggestion.labor_rate;
+        document.querySelector("input[name='tax_rate']").value =
+          suggestion.tax_rate;
+        document.querySelector("input[name='extra_costs']").value =
+          suggestion.extra_costs;
+
+        const notesField = document.querySelector(
+          "textarea[name='extra_cost_notes']",
+        );
+        if (notesField) {
+          notesField.value = suggestion.extra_cost_notes;
+        }
+
+        message.textContent =
+          data.message + " Source: " + data.source + ". Review before saving.";
+        message.className = "estimate-ai-message success-text";
+      })
+      .catch(function () {
+        message.textContent = "Could not generate estimate fields. Try again.";
+        message.className = "estimate-ai-message error-text";
+      });
+  }
+
+  function formatPhoneNumber(input) {
+    let numbers = input.value.replace(/\D/g, "");
+
+    if (numbers.length > 10) {
+      numbers = numbers.substring(0, 10);
+    }
+
+    if (numbers.length > 6) {
+      input.value =
+        numbers.substring(0, 3) +
+        "-" +
+        numbers.substring(3, 6) +
+        "-" +
+        numbers.substring(6, 10);
+    } else if (numbers.length > 3) {
+      input.value = numbers.substring(0, 3) + "-" + numbers.substring(3, 6);
+    } else {
+      input.value = numbers;
+    }
+  }
+
+  document
+    .querySelectorAll("input[name='phone']")
+    .forEach(function (phoneInput) {
+      phoneInput.addEventListener("input", function () {
+        formatPhoneNumber(phoneInput);
+      });
+    });
 </script>
 {% endblock %}

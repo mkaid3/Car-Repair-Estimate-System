@@ -2,13 +2,17 @@
 <section class="page-header">
   <h2>Repair Estimate #{{ estimate.id }}</h2>
   <p>Created on {{ estimate.created_at }}</p>
+
+  {% if estimate.updated_at %}
+  <p>Last Edited on {{ estimate.updated_at }}</p>
+  {% endif %}
 </section>
 
 <section class="card estimate-detail">
   <div class="shop-info">
     <h2>Moe's Auto Repair</h2>
-    <p>Location: Dearborn, MI</p>
-    <p>Phone: 804-528-7719</p>
+    <p>Dearborn, Michigan</p>
+    <p>Phone: (804) 528-7719</p>
   </div>
 
   <div class="button-row no-print estimate-actions">
@@ -28,6 +32,33 @@
     </button>
   </div>
 
+  <div class="assistant-box no-print">
+    <div class="assistant-header">
+      <div>
+        <h3>AI Estimate Review Assistant</h3>
+        <p>
+          Review this estimate for possible concerns with labor, parts, extra
+          costs, tax, and total pricing. This tool provides a rough review and
+          should be checked before final approval.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="button"
+        data-estimate-id="{{ estimate.id }}"
+        onclick="runAiReview(this.dataset.estimateId)"
+      >
+        Check With AI
+      </button>
+    </div>
+
+    <div id="ai-review-results" class="assistant-results">
+      <p id="ai-review-source" class="assistant-source"></p>
+      <pre id="ai-review-content"></pre>
+    </div>
+  </div>
+
   <h3>Customer Information</h3>
   <p><strong>Name:</strong> {{ estimate.customer_name }}</p>
   <p><strong>Phone:</strong> {{ estimate.phone }}</p>
@@ -38,6 +69,7 @@
     {{ estimate.year }} {{ estimate.make }} {{ estimate.model }}
   </p>
 
+  <p><strong>VIN:</strong> {{ estimate.vin or "Not provided" }}</p>
   <h3>Repair Description</h3>
   <p>{{ estimate.repair_description }}</p>
 
@@ -134,4 +166,39 @@
     <button class="button danger" type="submit">Delete Estimate</button>
   </form>
 </section>
+
+<script>
+  function runAiReview(estimateId) {
+    const results = document.getElementById("ai-review-results");
+    const source = document.getElementById("ai-review-source");
+    const content = document.getElementById("ai-review-content");
+
+    results.style.display = "block";
+    source.textContent = "Checking estimate...";
+    content.textContent = "";
+
+    fetch(`/api/ai-review/${estimateId}`)
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.success) {
+          source.textContent = `Review source: ${data.source}`;
+          content.textContent = data.review;
+
+          if (data.message) {
+            content.textContent += "\n\n" + data.message;
+          }
+        } else {
+          source.textContent = "Review failed";
+          content.textContent = data.message || "Could not review estimate.";
+        }
+      })
+      .catch(function () {
+        source.textContent = "Review failed";
+        content.textContent = "Could not connect to the AI review route.";
+      });
+  }
+</script>
+
 {% endblock %}
